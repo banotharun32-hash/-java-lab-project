@@ -1,0 +1,228 @@
+import javax.swing.*;
+import java.awt.*;
+
+interface Vehicle {
+    String getName();
+    double getRate();
+}
+
+class Car implements Vehicle {
+    public String getName() {
+        return "Car";
+    }
+
+    public double getRate() {
+        return 2000;
+    }
+}
+
+class Bike implements Vehicle {
+    public String getName() {
+        return "Bike";
+    }
+
+    public double getRate() {
+        return 800;
+    }
+}
+
+class Scooter implements Vehicle {
+    public String getName() {
+        return "Scooter";
+    }
+
+    public double getRate() {
+        return 500;
+    }
+}
+
+public class vehicleRentalSystemGUI extends JFrame {
+
+    private Vehicle vehicle;
+
+    private JRadioButton carButton;
+    private JRadioButton bikeButton;
+    private JRadioButton scooterButton;
+
+    private JLabel nameLabel;
+    private JLabel rateLabel;
+    private JLabel totalLabel;
+    private JLabel summaryLabel;
+
+    private JSpinner daysSpinner;
+
+    public vehicleRentalSystemGUI() {
+
+        setTitle("Vehicle Rental System");
+        setSize(650, 520);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        JPanel mainPanel = new JPanel(new BorderLayout(15, 15));
+        mainPanel.setBorder(
+            BorderFactory.createEmptyBorder(20, 20, 20, 20)
+        );
+        mainPanel.setBackground(new Color(240, 246, 255));
+
+        JLabel heading = new JLabel(
+            "VEHICLE RENTAL SYSTEM",
+            SwingConstants.CENTER
+        );
+        heading.setFont(new Font("Arial", Font.BOLD, 26));
+        heading.setForeground(new Color(20, 65, 130));
+        mainPanel.add(heading, BorderLayout.NORTH);
+
+        JPanel vehiclePanel = new JPanel();
+        vehiclePanel.setLayout(new GridLayout(4, 1, 10, 10));
+        vehiclePanel.setBorder(
+            BorderFactory.createTitledBorder("Select Vehicle")
+        );
+        vehiclePanel.setBackground(Color.WHITE);
+
+        carButton = new JRadioButton("Car - Rs. 2000 per day");
+        bikeButton = new JRadioButton("Bike - Rs. 800 per day");
+        scooterButton = new JRadioButton("Scooter - Rs. 500 per day");
+
+        ButtonGroup group = new ButtonGroup();
+        group.add(carButton);
+        group.add(bikeButton);
+        group.add(scooterButton);
+        carButton.setSelected(true);
+
+        vehiclePanel.add(carButton);
+        vehiclePanel.add(bikeButton);
+        vehiclePanel.add(scooterButton);
+
+        JPanel detailsPanel = new JPanel();
+        detailsPanel.setLayout(new GridLayout(5, 2, 10, 15));
+        detailsPanel.setBorder(
+            BorderFactory.createTitledBorder("Rental Details")
+        );
+        detailsPanel.setBackground(Color.WHITE);
+
+        nameLabel = new JLabel("Car");
+        rateLabel = new JLabel("Rs. 2000");
+
+        daysSpinner = new JSpinner(
+            new SpinnerNumberModel(1, 1, 365, 1)
+        );
+
+        detailsPanel.add(new JLabel("Vehicle Name:"));
+        detailsPanel.add(nameLabel);
+
+        detailsPanel.add(new JLabel("Rate per Day:"));
+        detailsPanel.add(rateLabel);
+
+        detailsPanel.add(new JLabel("Rental Days:"));
+        detailsPanel.add(daysSpinner);
+
+        JButton calculateButton = new JButton("Calculate Total");
+        calculateButton.setBackground(new Color(25, 110, 210));
+        calculateButton.setForeground(Color.WHITE);
+        calculateButton.setFocusPainted(false);
+
+        JButton resetButton = new JButton("Reset");
+
+        detailsPanel.add(calculateButton);
+        detailsPanel.add(resetButton);
+
+        detailsPanel.add(new JLabel("Total Rental Cost:"));
+
+        totalLabel = new JLabel("Rs. 0");
+        totalLabel.setFont(new Font("Arial", Font.BOLD, 18));
+        totalLabel.setForeground(new Color(0, 130, 70));
+        detailsPanel.add(totalLabel);
+
+        JPanel summaryPanel = new JPanel(new BorderLayout());
+        summaryPanel.setBorder(
+            BorderFactory.createTitledBorder("Rental Summary")
+        );
+        summaryPanel.setBackground(Color.WHITE);
+
+        summaryLabel = new JLabel(
+            "<html>No rental calculated yet.</html>"
+        );
+        summaryLabel.setFont(new Font("Arial", Font.PLAIN, 14));
+        summaryPanel.add(summaryLabel, BorderLayout.CENTER);
+
+        JPanel rightPanel = new JPanel(new BorderLayout(10, 10));
+        rightPanel.setBackground(new Color(240, 246, 255));
+        rightPanel.add(detailsPanel, BorderLayout.NORTH);
+        rightPanel.add(summaryPanel, BorderLayout.CENTER);
+
+        JPanel centerPanel = new JPanel(new GridLayout(1, 2, 15, 15));
+        centerPanel.setBackground(new Color(240, 246, 255));
+        centerPanel.add(vehiclePanel);
+        centerPanel.add(rightPanel);
+
+        mainPanel.add(centerPanel, BorderLayout.CENTER);
+
+        JLabel footer = new JLabel(
+            "Using Interfaces in Java",
+            SwingConstants.CENTER
+        );
+        footer.setFont(new Font("Arial", Font.ITALIC, 13));
+        mainPanel.add(footer, BorderLayout.SOUTH);
+
+        add(mainPanel);
+
+        carButton.addActionListener(e -> {
+            vehicle = new Car();
+            updateVehicleDetails();
+        });
+
+        bikeButton.addActionListener(e -> {
+            vehicle = new Bike();
+            updateVehicleDetails();
+        });
+
+        scooterButton.addActionListener(e -> {
+            vehicle = new Scooter();
+            updateVehicleDetails();
+        });
+
+        calculateButton.addActionListener(e -> {
+            int days = (int) daysSpinner.getValue();
+            double total = vehicle.getRate() * days;
+
+            totalLabel.setText("Rs. " + total);
+
+            summaryLabel.setText(
+                "<html><b>Vehicle:</b> " + vehicle.getName()
+                + "<br><br><b>Rate per Day:</b> Rs. "
+                + vehicle.getRate()
+                + "<br><br><b>Rental Days:</b> " + days
+                + "<br><br><b>Total Cost:</b> Rs. "
+                + total + "</html>"
+            );
+        });
+
+        resetButton.addActionListener(e -> {
+            carButton.setSelected(true);
+            daysSpinner.setValue(1);
+            vehicle = new Car();
+            updateVehicleDetails();
+        });
+
+        vehicle = new Car();
+        updateVehicleDetails();
+    }
+
+    private void updateVehicleDetails() {
+        nameLabel.setText(vehicle.getName());
+        rateLabel.setText("Rs. " + vehicle.getRate());
+
+        totalLabel.setText("Rs. 0");
+        summaryLabel.setText(
+            "<html>No rental calculated yet.</html>"
+        );
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            vehicleRentalSystemGUI gui =
+                new vehicleRentalSystemGUI();
+            gui.setVisible(true);
+        });
+    }
+}
